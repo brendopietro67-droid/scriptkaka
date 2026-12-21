@@ -1,45 +1,45 @@
-local C={on=true,fov=120,part="Head",team=true}
 local P=game.Players.LocalPlayer
-local RS=game:GetService("RunService")
-local cam=workspace.CurrentCamera
-
-local function alvo()
- local c=cam.ViewportSize/2
- local b,d=nil,C.fov
- for _,p in ipairs(game.Players:GetPlayers()) do
-  if p~=P and not(C.team and p.Team and P.Team and p.Team==P.Team) then
-   local ch=p.Character;local h=ch and ch:FindFirstChild("Humanoid")
-   local t=ch and (ch:FindFirstChild(C.part) or ch:FindFirstChild("Head"))
-   if h and h.Health>0 and t then
-    local v,s=cam:WorldToViewportPoint(t.Position)
-    if s then local m=(Vector2.new(v.X,v.Y)-c).Magnitude
-     if m<d then b,d=t,m end end end end end
- return b
-end
-RS.RenderStepped:Connect(function()
- if not C.on then return end
- local t=alvo()
- if t then cam.CFrame=CFrame.new(cam.CFrame.Position,t.Position) end
-end)
-
+local C={on=true,fov=120,part="Head",team=true}
 local skins={"Vitinho26227","Coringaaa57","play_games0308","lulasemrobux","H4IT56","Fazerftw","FUTURO_MARECHAL","TheRealbaiacu"}
 local gui=Instance.new("ScreenGui",P:WaitForChild("PlayerGui"))
-local f=Instance.new("Frame",gui)
-f.Size=UDim2.new(0,220,0,300);f.Position=UDim2.new(0,20,0,20);f.BackgroundColor3=Color3.fromRGB(25,25,30)
-local t=Instance.new("TextLabel",f)
-t.Size=UDim2.new(1,0,0,28);t.Text="COMBATE";t.TextColor3=Color3.fromRGB(255,80,80);t.BackgroundTransparency=1
-local tg=Instance.new("TextButton",f)
-tg.Size=UDim2.new(1,-20,0,28);tg.Position=UDim2.new(0,10,0,32);tg.Text="Aim: ON"
-local pbtn=Instance.new("TextButton",f)
-pbtn.Size=UDim2.new(1,-20,0,28);pbtn.Position=UDim2.new(0,10,0,64);pbtn.Text="Alvo: "..C.part
-local y=100
-for _,n in ipairs(skins) do
- local b=Instance.new("TextButton",f)
- b.Size=UDim2.new(1,-20,0,24);b.Position=UDim2.new(0,10,0,y);b.Text=n
- b.MouseButton1Click:Connect(function()
-  game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(";char me "..n,"All")
- end)
- y=y+26
+local f=Instance.new("Frame",gui);f.Size=UDim2.new(0,240,0,300);f.Position=UDim2.new(0,20,0,20);f.BackgroundColor3=Color3.fromRGB(28,24,38)
+Instance.new("UICorner",f).CornerRadius=UDim.new(0,12)
+local title=Instance.new("TextLabel",f);title.Size=UDim2.new(1,0,0,30);title.Text="Xai UI";title.TextColor3=Color3.fromRGB(230,120,255);title.BackgroundTransparency=1
+local tabs=Instance.new("Frame",f);tabs.Size=UDim2.new(1,-16,0,26);tabs.Position=UDim2.new(0,8,0,32);tabs.BackgroundTransparency=1
+local content=Instance.new("Frame",f);content.Size=UDim2.new(1,-16,1,-70);content.Position=UDim2.new(0,8,0,62);content.BackgroundTransparency=1
+local function btn(p,t,pos) local b=Instance.new("TextButton",p);b.Size=UDim2.new(0.5,-4,1,0);b.Position=pos;b.Text=t;b.BackgroundColor3=Color3.fromRGB(45,38,60);b.TextColor3=Color3.new(1,1,1);Instance.new("UICorner",b).CornerRadius=UDim.new(0,6);return b end
+local tC=btn(tabs,"COMBATE",UDim2.new(0,0,0,0));local tH=btn(tabs,"CHARS",UDim2.new(0.5,4,0,0))
+local function clear() for _,c in ipairs(content:GetChildren()) do c:Destroy() end end
+local function buildCombat()
+ clear()
+ local a=Instance.new("TextButton",content);a.Size=UDim2.new(1,0,0,30);a.Text="Aim: ON";a.BackgroundColor3=Color3.fromRGB(45,38,60);a.TextColor3=Color3.new(1,1,1);Instance.new("UICorner",a).CornerRadius=UDim.new(0,6)
+ a.MouseButton1Click:Connect(function() C.on=not C.on;a.Text="Aim: "..(C.on and "ON" or "OFF") end)
+ local al=Instance.new("TextButton",content);al.Size=UDim2.new(1,0,0,30);al.Position=UDim2.new(0,0,0,36);al.Text="Alvo: "..C.part;al.BackgroundColor3=Color3.fromRGB(45,38,60);al.TextColor3=Color3.new(1,1,1);Instance.new("UICorner",al).CornerRadius=UDim.new(0,6)
+ al.MouseButton1Click:Connect(function() C.part=(C.part=="Head") and "Torso" or "Head";al.Text="Alvo: "..C.part end)
 end
-tg.MouseButton1Click:Connect(function()C.on=not C.on;tg.Text="Aim: "..(C.on and "ON" or "OFF")end)
-pbtn.MouseButton1Click:Connect(function()C.part=(C.part=="Head") and "Torso" or "Head";pbtn.Text="Alvo: "..C.part end)
+local function buildChars()
+ clear()
+ local y=0
+ for _,n in ipairs(skins) do
+  local b=Instance.new("TextButton",content);b.Size=UDim2.new(1,0,0,24);b.Position=UDim2.new(0,0,0,y);b.Text=n;b.BackgroundColor3=Color3.fromRGB(45,38,60);b.TextColor3=Color3.new(1,1,1);Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+  b.MouseButton1Click:Connect(function()
+   local ch=game:GetService("TextChatService").ChatChannels:FindFirstChild("RBXGeneral")
+   if ch then ch:SendAsync(";char me "..n) else game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(";char me "..n,"All") end
+  end)
+  y=y+28
+ end
+end
+tC.MouseButton1Click:Connect(buildCombat);tH.MouseButton1Click:Connect(buildChars)
+buildCombat()
+local cam=workspace.CurrentCamera
+game:GetService("RunService").RenderStepped:Connect(function()
+ if not C.on then return end
+ local c=cam.ViewportSize/2;local b,d=nil,C.fov
+ for _,p in ipairs(game.Players:GetPlayers()) do
+  if p~=P and not(C.team and p.Team and P.Team and p.Team==P.Team) then
+   local ch=p.Character;local h=ch and ch:FindFirstChild("Humanoid");local t=ch and (ch:FindFirstChild(C.part) or ch:FindFirstChild("Head"))
+   if h and h.Health>0 and t then local v,s=cam:WorldToViewportPoint(t.Position);if s then local m=(Vector2.new(v.X,v.Y)-c).Magnitude;if m<d then b,d=t,m end end end
+  end
+ end
+ if b then cam.CFrame=CFrame.new(cam.CFrame.Position,b.Position) end
+end)
