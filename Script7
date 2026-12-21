@@ -72,7 +72,7 @@ tgl(PE,"Skeleton",62,true,function(v) Cfg.ESP.Skeleton=v end)
 tgl(PE,"Box",96,true,function(v) Cfg.ESP.Box=v end)
 tgl(PE,"Vida",130,true,function(v) Cfg.ESP.HP=v end)
 tgl(PE,"Line",164,true,function(v) Cfg.ESP.Line=v end)
-tgl(PE,"Nome + Dist",198,198+10,true,function(v) Cfg.ESP.Name=v end)
+tgl(PE,"Nome + Dist",198,true,function(v) Cfg.ESP.Name=v end)
 local Draw=Drawing or (getgenv and getgenv().Drawing)
 local pool={}
 if Draw then
