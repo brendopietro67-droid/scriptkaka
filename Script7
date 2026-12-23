@@ -1,129 +1,209 @@
-if getgenv().OutcomeHub then pcall(function() getgenv().OutcomeHub:Destroy() end) end
-local P,R,U,RS,TCS,TW,W,HS,LP=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService"),game:GetService("ReplicatedStorage"),game:GetService("TextChatService"),game:GetService("TweenService"),game:GetService("Workspace"),game:GetService("HttpService"),game:GetService("Players").LocalPlayer
-local ACC,TXT,DIM,CARD,OFF,LN=Color3.fromRGB(205,100,230),Color3.fromRGB(232,228,242),Color3.fromRGB(150,144,172),Color3.fromRGB(34,30,46),Color3.fromRGB(45,42,58),Color3.fromRGB(48,44,62)
-local Cfg={Aimbot={On=false,FOV=200,Part="Head",TeamCheck=true,Smooth=35,Circle=true},Hitbox={On=false,Scale=5,Box=true},ESP={On=false,Skeleton=true,Box=true,HP=true,Line=true,Name=true},Chars={"Vitinho26227","Coringaaa57","play_games0308","lulasemrobux","H4IT56","Fazerftw","FUTURO_MARECHAL","TheRealbaiacu"}}
-local isEnemy,restoreHitboxes,removeAllBoxes,applyChar,rebuildChars
-local function mk(c,pr,pa) local o=Instance.new(c); if pr then for k,v in pairs(pr) do o[k]=v end end; if pa then o.Parent=pa end; return o end
-local function cr(o,r) return mk("UICorner",{CornerRadius=UDim.new(0,r)},o) end
-local function st(o,c,t,tr) return mk("UIStroke",{Color=c,Thickness=t or 1,Transparency=tr or 0},o) end
-local par=(function() if gethui then local ok,h=pcall(gethui); if ok and h then return h end end; local ok,cg=pcall(function() return game:GetService("CoreGui") end); if ok and cg then return cg end; return LP:WaitForChild("PlayerGui") end)()
-local GUI=mk("ScreenGui",{Name="OutcomeHub",ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,IgnoreGuiInset=true},par)
-local FOVC=mk("Frame",{Size=UDim2.fromOffset(200,200),Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),BackgroundTransparency=1,Visible=true,ZIndex=2},GUI); cr(FOVC,9999); st(FOVC,ACC,2,.2)
-local Cross=mk("Frame",{Size=UDim2.fromOffset(4,4),Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=ACC,BorderSizePixel=0,ZIndex=3},GUI); cr(Cross,9999)
-local Float=mk("TextButton",{Size=UDim2.fromOffset(50,50),Position=UDim2.new(0,16,0,100),BackgroundColor3=Color3.fromRGB(24,20,32),BackgroundTransparency=.1,Text="P",Font=Enum.Font.GothamBold,TextSize=20,TextColor3=ACC,AutoButtonColor=false,ZIndex=50},GUI); cr(Float,9999); st(Float,ACC,1.5,.4)
-local Main=mk("Frame",{Size=UDim2.fromOffset(560,400),Position=UDim2.new(.5,-280,.5,-200),BackgroundColor3=Color3.fromRGB(22,20,28),BackgroundTransparency=.08,BorderSizePixel=0,ClipsDescendants=true,ZIndex=10},GUI); cr(Main,14); st(Main,Color3.fromRGB(80,70,110),1,.5)
-local isOpen=true
-local function setOpen(v) isOpen=v; Main.Visible=v; FOVC.Visible=Cfg.Aimbot.Circle and isOpen end
-local TB=mk("Frame",{Size=UDim2.new(1,0,0,34),BackgroundColor3=Color3.fromRGB(16,14,22),BackgroundTransparency=.15,BorderSizePixel=0,ZIndex=11},Main)
-for i,col in ipairs{Color3.fromRGB(255,95,86),Color3.fromRGB(255,189,46),Color3.fromRGB(39,201,63)} do local d=mk("TextButton",{Size=UDim2.fromOffset(12,12),Position=UDim2.fromOffset(12+(i-1)*18,11),BackgroundColor3=col,Text="",AutoButtonColor=false,ZIndex=12},TB); cr(d,9999); if i==1 then d.MouseButton1Click:Connect(function() setOpen(false) end) end end
-mk("TextLabel",{Size=UDim2.new(1,-120,1,0),Position=UDim2.fromOffset(76,0),BackgroundTransparency=1,Text="OUTCOME  -  "..LP.Name,Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=DIM,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=12},TB)
-local Side=mk("Frame",{Size=UDim2.fromOffset(130,366),Position=UDim2.fromOffset(0,34),BackgroundColor3=Color3.fromRGB(18,16,24),BackgroundTransparency=.15,BorderSizePixel=0,ZIndex=11},Main)
-mk("Frame",{Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,0,0,0),BackgroundColor3=LN,BackgroundTransparency=.5,BorderSizePixel=0,ZIndex=12},Side)
-local CT=mk("Frame",{Size=UDim2.new(1,-130,1,-34),Position=UDim2.fromOffset(130,34),BackgroundColor3=Color3.fromRGB(20,18,26),BorderSizePixel=0,ClipsDescendants=true,ZIndex=11},Main)
-mk("UIGradient",{Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(70,30,90)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(26,22,36)),ColorSequenceKeypoint.new(1,Color3.fromRGB(14,12,20))},Rotation=120,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(1,.15)}},CT)
-local Glow=mk("Frame",{Size=UDim2.fromOffset(280,280),Position=UDim2.new(1,-180,0,-100),BackgroundColor3=Color3.fromRGB(220,110,240),BackgroundTransparency=.86,BorderSizePixel=0,ZIndex=11},CT); cr(Glow,9999)
-local PC=mk("Frame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ZIndex=13},CT)
-local PE=mk("Frame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,ZIndex=13},CT)
-local PR=mk("Frame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,ZIndex=13},CT)
-local PK=mk("Frame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Visible=false,ZIndex=13},CT)
-local function sec(p,t,y) mk("TextLabel",{Size=UDim2.new(1,-24,0,16),Position=UDim2.fromOffset(12,y),BackgroundTransparency=1,Text=t,Font=Enum.Font.GothamBold,TextSize=10,TextColor3=DIM,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=15},p) end
-local function div(p,y) mk("Frame",{Size=UDim2.new(1,-24,0,1),Position=UDim2.fromOffset(12,y),BackgroundColor3=LN,BackgroundTransparency=.4,BorderSizePixel=0,ZIndex=14},p) end
-local function row(p,l,y,h) local r=mk("Frame",{Size=UDim2.new(1,-24,0,h or 32),Position=UDim2.fromOffset(12,y),BackgroundTransparency=1,ZIndex=14},p); mk("TextLabel",{Size=UDim2.new(1,-60,0,18),BackgroundTransparency=1,Text=l,Font=Enum.Font.GothamMedium,TextSize=12,TextColor3=TXT,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=15},r); return r end
-local function tgl(p,l,y,init,cb) local r=row(p,l,y); local s=init; local pl=mk("TextButton",{Size=UDim2.fromOffset(38,20),Position=UDim2.new(1,-38,.5,-10),BackgroundColor3=s and ACC or OFF,Text="",AutoButtonColor=false,ZIndex=15},r); cr(pl,9999); local kn=mk("Frame",{Size=UDim2.fromOffset(14,14),Position=s and UDim2.new(1,-17,.5,-7) or UDim2.new(0,3,.5,-7),BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,ZIndex=16},pl); cr(kn,9999); pl.MouseButton1Click:Connect(function() s=not s; pl.BackgroundColor3=s and ACC or OFF; TW:Create(kn,TweenInfo.new(.12),{Position=s and UDim2.new(1,-17,.5,-7) or UDim2.new(0,3,.5,-7)}):Play(); cb(s) end) end
-local function sld(p,l,y,mn,mx,init,cb) local r=row(p,l,y,34); local vl=mk("TextLabel",{Size=UDim2.fromOffset(48,18),Position=UDim2.new(1,-48,0,0),BackgroundTransparency=1,Text=tostring(init),Font=Enum.Font.GothamBold,TextSize=11,TextColor3=ACC,TextXAlignment=Enum.TextXAlignment.Right,ZIndex=15},r); local tr=mk("Frame",{Size=UDim2.new(1,0,0,4),Position=UDim2.new(0,0,0,24),BackgroundColor3=OFF,BorderSizePixel=0,ZIndex=15},r); cr(tr,9999); local fl=mk("Frame",{Size=UDim2.new((init-mn)/(mx-mn),0,1,0),BackgroundColor3=ACC,BorderSizePixel=0,ZIndex=16},tr); cr(fl,9999); local hd=mk("Frame",{Size=UDim2.fromOffset(10,10),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new((init-mn)/(mx-mn),0,.5,0),BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,ZIndex=17},tr); cr(hd,9999); local dg=false; local function sf(i) local rx=math.clamp((i.Position.X-tr.AbsolutePosition.X)/tr.AbsoluteSize.X,0,1); local v=math.floor(mn+(mx-mn)*rx+.5); fl.Size=UDim2.new(rx,0,1,0); hd.Position=UDim2.new(rx,0,.5,0); vl.Text=tostring(v); cb(v) end; tr.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=true; sf(i) end end); U.InputChanged:Connect(function(i) if dg and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then sf(i) end end); U.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=false end end) end
-local function pls(p,l,y,opts,init,cb) local r=row(p,l,y); local w=#opts*50+(#opts-1)*6; local co=mk("Frame",{Size=UDim2.fromOffset(w,22),Position=UDim2.new(1,-w,.5,-11),BackgroundTransparency=1,ZIndex=15},r); mk("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Right,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6)},co); local bs={}; for _,o in ipairs(opts) do local b=mk("TextButton",{Size=UDim2.fromOffset(50,22),BackgroundColor3=(o==init) and ACC or OFF,Text=tostring(o),Font=Enum.Font.GothamBold,TextSize=10,TextColor3=Color3.fromRGB(255,255,255),AutoButtonColor=false,ZIndex=16},co); cr(b,9999); bs[o]=b end; for o,b in pairs(bs) do b.MouseButton1Click:Connect(function() for k,v in pairs(bs) do v.BackgroundColor3=(k==o) and ACC or OFF end; cb(o) end) end end
-local function updFOV() FOVC.Size=UDim2.fromOffset(Cfg.Aimbot.FOV,Cfg.Aimbot.FOV); FOVC.Visible=Cfg.Aimbot.Circle and isOpen end
-local tabs,pages,order={},{COMBATE=PC,ESP=PE,ROTA=PR,CHARS=PK},{"COMBATE","ESP","ROTA","CHARS"}
-local function selectTab(name) for n,tb in pairs(tabs) do local a=(n==name); tb.tab.BackgroundColor3=a and Color3.fromRGB(34,28,48) or Color3.fromRGB(18,16,24); tb.tab.BackgroundTransparency=a and .1 or .4; tb.dot.BackgroundColor3=a and ACC or Color3.fromRGB(80,76,100); tb.lbl.TextColor3=a and TXT or DIM end; for n,p in pairs(pages) do p.Visible=(n==name) end end
-for i,name in ipairs(order) do local tab=mk("TextButton",{Size=UDim2.new(1,-16,0,32),Position=UDim2.fromOffset(8,10+(i-1)*38),BackgroundColor3=Color3.fromRGB(18,16,24),BackgroundTransparency=.4,Text="",AutoButtonColor=false,ZIndex=12},Side); cr(tab,8); local dt=mk("Frame",{Size=UDim2.fromOffset(6,6),Position=UDim2.fromOffset(12,13),BackgroundColor3=Color3.fromRGB(80,76,100),BorderSizePixel=0,ZIndex=13},tab); cr(dt,9999); local lb=mk("TextLabel",{Size=UDim2.new(1,-28,1,0),Position=UDim2.fromOffset(26,0),BackgroundTransparency=1,Text=name,Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=DIM,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=13},tab); tabs[name]={tab=tab,dot=dt,lbl=lb}; tab.MouseButton1Click:Connect(function() selectTab(name) end) end
-selectTab("COMBATE")
-local drag,dSt,sP
-TB.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then drag=true; dSt=i.Position; sP=Main.Position; i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then drag=false end end) end end)
-U.InputChanged:Connect(function(i) if drag and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then local d=i.Position-dSt; Main.Position=UDim2.new(sP.X.Scale,sP.X.Offset+d.X,sP.Y.Scale,sP.Y.Offset+d.Y) end end)
-Float.MouseButton1Click:Connect(function() setOpen(not isOpen) end)
-isEnemy=function(plr) if plr.UserId==LP.UserId then return false end; if Cfg.Aimbot.TeamCheck and LP.Team~=nil and plr.Team==LP.Team then return false end; local ch=plr.Character; if not ch or ch==LP.Character then return false end; local hu=ch:FindFirstChildOfClass("Humanoid"); return hu~=nil and hu.Health>0 end
-sec(PC,"AIMBOT",8)
-tgl(PC,"Ativar Aimbot",28,false,function(v) Cfg.Aimbot.On=v end)
-sld(PC,"FOV",62,60,500,200,function(v) Cfg.Aimbot.FOV=v; updFOV() end)
-sld(PC,"Suavidade",98,5,100,35,function(v) Cfg.Aimbot.Smooth=v end)
-tgl(PC,"Team Check",134,true,function(v) Cfg.Aimbot.TeamCheck=v end)
-pls(PC,"Alvo",168,{"Head","Torso"},"Head",function(v) Cfg.Aimbot.Part=v end)
-tgl(PC,"Circulo FOV",202,true,function(v) Cfg.Aimbot.Circle=v; updFOV() end)
-div(PC,240)
-sec(PC,"HITBOX EXPANDER",250)
-tgl(PC,"Expandir Hitbox",270,false,function(v) Cfg.Hitbox.On=v; if not v then restoreHitboxes() end end)
-pls(PC,"Escala",304,{5,10},5,function(v) Cfg.Hitbox.Scale=v; restoreHitboxes() end)
-local bx=mk("TextButton",{Size=UDim2.new(1,-24,0,26),Position=UDim2.fromOffset(12,340),BackgroundColor3=OFF,Text="Caixa da hitbox: ON",Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=TXT,AutoButtonColor=false,ZIndex=15},PC); cr(bx,8)
-bx.MouseButton1Click:Connect(function() Cfg.Hitbox.Box=not Cfg.Hitbox.Box; bx.Text="Caixa da hitbox: "..(Cfg.Hitbox.Box and "ON" or "OFF"); if not Cfg.Hitbox.Box then removeAllBoxes() end end)
-local function getTarget() local cam=W.CurrentCamera; if not cam then return nil end; local mc=LP.Character; if not mc then return nil end; local myId=LP.UserId; local vp=cam.ViewportSize; local ctr=Vector2.new(vp.X*.5,vp.Y*.5); local maxD=Cfg.Aimbot.FOV*.5; local myT=LP.Team; local best,bestD=nil,math.huge; for _,plr in ipairs(P:GetPlayers()) do if plr.UserId~=myId and not (Cfg.Aimbot.TeamCheck and myT~=nil and plr.Team==myT) then local ch=plr.Character; if ch and ch~=mc then local hu=ch:FindFirstChildOfClass("Humanoid"); if hu and hu.Health>0 then local pt=ch:FindFirstChild(Cfg.Aimbot.Part) or ch:FindFirstChild("Head") or ch:FindFirstChild("HumanoidRootPart"); if pt then local sp,on=cam:WorldToViewportPoint(pt.Position); if on and sp.Z>0 then local d=(Vector2.new(sp.X,sp.Y)-ctr).Magnitude; if d<=maxD and d<bestD then best=pt; bestD=d end end end end end end end end; return best end
-local function hasLOS(part) local cam=W.CurrentCamera; if not cam then return false end; local o=cam.CFrame.Position; local d=part.Position-o; local rp=RaycastParams.new(); rp.FilterType=Enum.RaycastFilterType.Exclude; rp.FilterDescendantsInstances={LP.Character,part.Parent,cam}; return W:Raycast(o,d,rp)==nil end
-R:BindToRenderStep("OutcomeAim",Enum.RenderPriority.Camera.Value+1,function(dt) if not Cfg.Aimbot.On then return end; local cam=W.CurrentCamera; if not cam then return end; local t=getTarget(); if not t then return end; if not hasLOS(t) then return end; local pos=cam.CFrame.Position; local des=CFrame.lookAt(pos,t.Position); local a=math.clamp((Cfg.Aimbot.Smooth/100)*dt*60,0,1); cam.CFrame=cam.CFrame:Lerp(des,a) end)
-local saved,boxes={},{}
-removeAllBoxes=function() for p,a in pairs(boxes) do pcall(function() a:Destroy() end); boxes[p]=nil end end
-restoreHitboxes=function() for p,s in pairs(saved) do if p and p.Parent then pcall(function() p.Size=s end) end end; saved={}; removeAllBoxes() end
-local function applyHB(plr) if not isEnemy(plr) then return end; local ch=plr.Character; for _,pn in ipairs({"Head","HumanoidRootPart","Torso"}) do local pt=ch:FindFirstChild(pn); if pt and pt:IsA("BasePart") then if not saved[pt] then saved[pt]=pt.Size end; if Cfg.Hitbox.On then pt.Size=saved[pt]*Cfg.Hitbox.Scale else pt.Size=saved[pt] end; if Cfg.Hitbox.Box then local ad=boxes[pt]; if not ad or not ad.Parent then ad=mk("BoxHandleAdornment",{Adornee=pt,AlwaysOnTop=true,ZIndex=5,Transparency=.5,Color3=ACC},pt); boxes[pt]=ad end; ad.Size=pt.Size elseif boxes[pt] then boxes[pt]:Destroy(); boxes[pt]=nil end end end end
-task.spawn(function() while true do task.wait(.15); if Cfg.Hitbox.On or Cfg.Hitbox.Box then for _,plr in ipairs(P:GetPlayers()) do applyHB(plr) end end end end)
-P.PlayerAdded:Connect(function(plr) plr.CharacterAdded:Connect(function() task.wait(.5); applyHB(plr) end) end)
-for _,plr in ipairs(P:GetPlayers()) do if plr~=LP then plr.CharacterAdded:Connect(function() task.wait(.5); applyHB(plr) end) end end
-P.PlayerRemoving:Connect(function(plr) local ch=plr.Character; if ch then for _,d in ipairs(ch:GetDescendants()) do if d:IsA("BasePart") then saved[d]=nil; if boxes[d] then pcall(function() boxes[d]:Destroy() end); boxes[d]=nil end end end end end)
-sec(PE,"ESP",8)
-tgl(PE,"Ativar ESP",28,false,function(v) Cfg.ESP.On=v end)
-tgl(PE,"Skeleton",62,true,function(v) Cfg.ESP.Skeleton=v end)
-tgl(PE,"Box",96,true,function(v) Cfg.ESP.Box=v end)
-tgl(PE,"Vida",130,true,function(v) Cfg.ESP.HP=v end)
-tgl(PE,"Line",164,true,function(v) Cfg.ESP.Line=v end)
-tgl(PE,"Nome + Dist",198,true,function(v) Cfg.ESP.Name=v end)
-local Draw=Drawing or (getgenv and getgenv().Drawing)
-local pool={}
-if Draw then
-    local P15={{"Head","UpperTorso"},{"UpperTorso","LowerTorso"},{"UpperTorso","LeftUpperArm"},{"LeftUpperArm","LeftLowerArm"},{"LeftLowerArm","LeftHand"},{"UpperTorso","RightUpperArm"},{"RightUpperArm","RightLowerArm"},{"RightLowerArm","RightHand"},{"LowerTorso","LeftUpperLeg"},{"LeftUpperLeg","LeftLowerLeg"},{"LeftLowerLeg","LeftFoot"},{"LowerTorso","RightUpperLeg"},{"RightUpperLeg","RightLowerLeg"},{"RightLowerLeg","RightFoot"}}
-    local P6={{"Head","Torso"},{"Torso","Left Arm"},{"Torso","Right Arm"},{"Torso","Left Leg"},{"Torso","Right Leg"}}
-    local function mkLn(c) local l=Draw.new("Line"); l.Thickness=1.5; l.Color=c or Color3.fromRGB(255,255,255); l.Transparency=0; l.Visible=false; return l end
-    local function mkTxt() local t=Draw.new("Text"); t.Size=13; t.Color=Color3.fromRGB(255,255,255); t.Center=true; t.Outline=true; t.Visible=false; return t end
-    local function mkSq() local s=Draw.new("Square"); s.Thickness=1; s.Filled=false; s.Color=Color3.fromRGB(255,255,255); s.Transparency=0; s.Visible=false; return s end
-    local function ensure(plr) local p=pool[plr]; if p then return p end; p={lines={}}; for i=1,20 do p.lines[i]=mkLn(ACC) end; p.box=mkSq(); p.hp=mkTxt(); p.nm=mkTxt(); p.snap=mkLn(Color3.fromRGB(255,255,255)); p.snap.Thickness=1; pool[plr]=p; return p end
-    local function hide(p) for _,l in ipairs(p.lines) do l.Visible=false end; p.box.Visible=false; p.hp.Visible=false; p.nm.Visible=false; p.snap.Visible=false end
-    local function proj(cam,pos) local s,on=cam:WorldToViewportPoint(pos); if not on or s.Z<=0 then return nil end; return Vector2.new(s.X,s.Y) end
-    R.RenderStepped:Connect(function() local cam=W.CurrentCamera; if not cam then return end; local vp=cam.ViewportSize; if not Cfg.ESP.On then for _,p in pairs(pool) do hide(p) end; return end; for _,plr in ipairs(P:GetPlayers()) do if isEnemy(plr) then local ch=plr.Character; local p=ensure(plr); local r15=ch:FindFirstChild("UpperTorso")~=nil; local prs=r15 and P15 or P6; local idx=0; for _,pr in ipairs(prs) do local a=ch:FindFirstChild(pr[1]); local b=ch:FindFirstChild(pr[2]); if a and b then local pa=proj(cam,a.Position); local pb=proj(cam,b.Position); if pa and pb then idx=idx+1; local l=p.lines[idx]; if l then l.From=pa; l.To=pb; l.Visible=Cfg.ESP.Skeleton end end end end; for i=idx+1,#p.lines do p.lines[i].Visible=false end; local hd=ch:FindFirstChild("Head"); local hr=ch:FindFirstChild("HumanoidRootPart"); if hd and hr then local ph=proj(cam,hd.Position+Vector3.new(0,hd.Size.Y/2,0)); local pf=proj(cam,hr.Position-Vector3.new(0,3,0)); if ph and pf then local x1=math.min(ph.X,pf.X)-20; local x2=math.max(ph.X,pf.X)+20; local y1=ph.Y; local y2=pf.Y; p.box.From=Vector2.new(x1,y1); p.box.To=Vector2.new(x2,y2); p.box.Visible=Cfg.ESP.Box; local hu=ch:FindFirstChildOfClass("Humanoid"); if hu then p.hp.Text=string.format("%d HP",math.floor(hu.Health)); p.hp.Position=Vector2.new(x2+6,(y1+y2)/2); p.hp.Visible=Cfg.ESP.HP; local d=math.floor((cam.CFrame.Position-hd.Position).Magnitude); p.nm.Text=plr.Name.." ["..d.."m]"; p.nm.Position=Vector2.new((x1+x2)/2,y1-16); p.nm.Visible=Cfg.ESP.Name; p.snap.From=Vector2.new(vp.X/2,vp.Y); p.snap.To=Vector2.new((x1+x2)/2,y1); p.snap.Visible=Cfg.ESP.Line end end end else local p=pool[plr]; if p then hide(p) end end end end)
-    P.PlayerRemoving:Connect(function(plr) local p=pool[plr]; if p then pcall(function() for _,l in ipairs(p.lines) do l:Remove() end; p.box:Remove(); p.hp:Remove(); p.nm:Remove(); p.snap:Remove() end); pool[plr]=nil end end)
+local P,R,U=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService")
+local LP,CAM,D=P.LocalPlayer,workspace.CurrentCamera,Drawing
+local H="rbxassetid://131652318400796"
+local K="rbxassetid://122434474918768"
+local T={bg=Color3.fromRGB(18,8,28),bd=Color3.fromRGB(11,5,20),p=Color3.fromRGB(30,14,46),p2=Color3.fromRGB(42,20,62),s=Color3.fromRGB(80,38,112),a=Color3.fromRGB(220,30,50),t=Color3.fromRGB(240,225,245),d=Color3.fromRGB(165,135,185),k=Color3.fromRGB(8,4,12)}
+local C={Hit=false,ESP=false,Life=false,Line=false,Noclip=false}
+local AIM={On=false,FOV=180,MaxD=400,Sm=0.16,Part="HumanoidRootPart",Team=true}
+local AS={hold=false,tgt=nil,fov=nil}
+local function cn(p,r)local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,r);c.Parent=p;return c end
+local function sk(p,c,t)local s=Instance.new("UIStroke");s.Color=c;s.Thickness=t or 1;s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Parent=p;return s end
+local function en(p)return p~=LP and not(AIM.Team and LP.Team and p.Team and LP.Team==p.Team)end
+local function gp(c)if not c then return end local x=c:FindFirstChild(AIM.Part);return x or c:FindFirstChild("Head")end
+local function sd(pos)local s,o=CAM:WorldToViewportPoint(pos);if not o then return math.huge end local c=CAM.ViewportSize/2;return(Vector2.new(s.X,s.Y)-c).Magnitude end
+local function ft()
+local o=CAM.CFrame.Position;local l=CAM.CFrame.LookVector;local b,bs=nil,math.huge
+for _,p in ipairs(P:GetPlayers())do
+if en(p)and p.Character then
+local h=p.Character:FindFirstChildOfClass("Humanoid");local pt=gp(p.Character)
+if h and h.Health>0 and pt then
+local ps=pt.Position
+if(ps-o).Magnitude<=AIM.MaxD then
+local px=sd(ps)
+if px<=AIM.FOV then
+local d=ps-o
+if d.Magnitude>0.001 then
+local a=math.acos(math.clamp(l:Dot(d.Unit),-1,1))
+local sc=a+px*0.0001
+if sc<bs then bs=sc;b=p end
+end end end end end end
+return b
 end
-local routes={nil,nil,nil,nil,nil,nil}
-local rec={active=false,pts={},lastT=0,slot=0,conn=nil}
-local function routeFile() return string.format("outcome_routes_%d_%d.json",game.GameId or 0,LP.UserId) end
-local function serPts(pts) local o={} for i,p in ipairs(pts) do o[i]={x=p.pos.X,y=p.pos.Y,z=p.pos.Z,lx=p.look.X,ly=p.look.Y,lz=p.look.Z,dt=p.dt,j=p.jump and 1 or 0} end return o end
-local function desPts(a) local o={} for i,e in ipairs(a) do o[i]={pos=Vector3.new(e.x,e.y,e.z),look=Vector3.new(e.lx,e.ly,e.lz),dt=e.dt or .1,jump=(e.j==1)} end return o end
-local function saveRoutes() if not writefile then return end; local pk={}; for i=1,6 do if routes[i] and #routes[i]>0 then pk[i]=serPts(routes[i]) end end; pcall(writefile,routeFile(),HS:JSONEncode(pk)) end
-local function loadRoutes() if not readfile then return end; local ok,raw=pcall(readfile,routeFile()); if not ok or not raw then return end; local ok2,data=pcall(function() return HS:JSONDecode(raw) end); if not ok2 or type(data)~="table" then return end; for i=1,6 do if type(data[i])=="table" then routes[i]=desPts(data[i]) end end end
-local function nextSlot() for i=1,6 do if not routes[i] or #routes[i]==0 then return i end end; return 1 end
-local function stopRec() rec.active=false; if rec.conn then pcall(function() rec.conn:Disconnect() end); rec.conn=nil end; if #rec.pts>1 then routes[rec.slot]=rec.pts; rec.pts={}; saveRoutes() else rec.pts={} end end
-local function startRec() if rec.active then return end; local c=LP.Character; local h=c and c:FindFirstChild("HumanoidRootPart"); if not h then return end; rec.slot=nextSlot(); rec.pts={}; rec.lastT=tick(); rec.active=true; rec.conn=R.Heartbeat:Connect(function() if not rec.active then return end; local ch=LP.Character; local hr=ch and ch:FindFirstChild("HumanoidRootPart"); if not hr then return end; local hu=ch:FindFirstChildOfClass("Humanoid"); local now=tick(); local pos=hr.Position; local lf=hr.CFrame.LookVector; local last=rec.pts[#rec.pts]; if not last or (pos-last.pos).Magnitude>0.35 or (now-rec.lastT)>0.25 then rec.pts[#rec.pts+1]={pos=pos,look=lf,dt=now-rec.lastT,jump=hu~=nil and hu.Jump}; rec.lastT=now end end) end
-local function playRoute(idx) local slot=routes[idx]; if not slot or #slot<2 then return end; task.spawn(function() local ch=LP.Character; if not ch then return end; local hr=ch:FindFirstChild("HumanoidRootPart"); if not hr then return end; local i=1; local p=slot[1]; hr.CFrame=CFrame.lookAt(p.pos,p.pos+p.look); while i<#slot do i=i+1; local cur=slot[i]; task.wait(math.clamp(cur.dt or .08,.02,.5)); local c=LP.Character; if not c then break end; local h=c:FindFirstChild("HumanoidRootPart"); if not h then break end; h.CFrame=CFrame.lookAt(cur.pos,cur.pos+cur.look); if cur.jump then local hu=c:FindFirstChildOfClass("Humanoid"); if hu then hu.Jump=true end end end end) end
-sec(PR,"GRAVAR ROTA",8)
-local recBtn=mk("TextButton",{Size=UDim2.new(1,-24,0,34),Position=UDim2.fromOffset(12,28),BackgroundColor3=ACC,Text="Gravar Rota",Font=Enum.Font.GothamBold,TextSize=13,TextColor3=Color3.fromRGB(255,255,255),AutoButtonColor=false,ZIndex=15},PR); cr(recBtn,8)
-local statusLbl=mk("TextLabel",{Size=UDim2.new(1,-24,0,20),Position=UDim2.fromOffset(12,64),BackgroundTransparency=1,Text="Parado",Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=DIM,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=15},PR)
-local slotsFrame=mk("Frame",{Size=UDim2.new(1,-24,0,216),Position=UDim2.fromOffset(12,88),BackgroundTransparency=1,ZIndex=14},PR); mk("UIListLayout",{Padding=UDim.new(0,4)},slotsFrame)
-local function rebuildSlots() for _,c in ipairs(slotsFrame:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end; for i=1,6 do local r=mk("Frame",{Size=UDim2.new(1,0,0,30),BackgroundColor3=CARD,BackgroundTransparency=.2,ZIndex=15},slotsFrame); cr(r,6); local pts=routes[i] and #routes[i] or 0; mk("TextLabel",{Size=UDim2.new(0,80,1,0),Position=UDim2.fromOffset(10,0),BackgroundTransparency=1,Text="Slot "..i,Font=Enum.Font.GothamBold,TextSize=11,TextColor3=TXT,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=16},r); mk("TextLabel",{Size=UDim2.new(0,140,1,0),Position=UDim2.fromOffset(74,0),BackgroundTransparency=1,Text=pts.." pts",Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=DIM,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=16},r); local pb=mk("TextButton",{Size=UDim2.fromOffset(50,22),Position=UDim2.new(1,-110,.5,-11),BackgroundColor3=OFF,Text="Play",Font=Enum.Font.GothamBold,TextSize=10,TextColor3=TXT,AutoButtonColor=false,ZIndex=16},r); cr(pb,9999); pb.MouseButton1Click:Connect(function() if routes[i] and #routes[i]>1 then playRoute(i) end end); local xb=mk("TextButton",{Size=UDim2.fromOffset(30,22),Position=UDim2.new(1,-44,.5,-11),BackgroundColor3=OFF,Text="X",Font=Enum.Font.GothamBold,TextSize=10,TextColor3=TXT,AutoButtonColor=false,ZIndex=16},r); cr(xb,9999); xb.MouseButton1Click:Connect(function() routes[i]=nil; saveRoutes(); rebuildSlots() end) end end
-recBtn.MouseButton1Click:Connect(function() if rec.active then recBtn.Text="Gravar Rota"; recBtn.BackgroundColor3=ACC; stopRec(); rebuildSlots() else recBtn.Text="Parar Gravacao"; recBtn.BackgroundColor3=Color3.fromRGB(255,90,90); startRec() end end)
-div(PR,312)
-local saveBtn=mk("TextButton",{Size=UDim2.new(0,140,0,28),Position=UDim2.fromOffset(12,322),BackgroundColor3=ACC,Text="Salvar tudo",Font=Enum.Font.GothamBold,TextSize=11,TextColor3=Color3.fromRGB(255,255,255),AutoButtonColor=false,ZIndex=15},PR); cr(saveBtn,6)
-saveBtn.MouseButton1Click:Connect(function() saveRoutes(); statusLbl.Text="Salvo em "..routeFile() end)
-local clrBtn=mk("TextButton",{Size=UDim2.new(0,140,0,28),Position=UDim2.new(1,-152,0,322),BackgroundColor3=OFF,Text="Limpar tudo",Font=Enum.Font.GothamBold,TextSize=11,TextColor3=TXT,AutoButtonColor=false,ZIndex=15},PR); cr(clrBtn,6)
-clrBtn.MouseButton1Click:Connect(function() for i=1,6 do routes[i]=nil end; saveRoutes(); rebuildSlots(); statusLbl.Text="Rotas apagadas" end)
-loadRoutes(); rebuildSlots()
-sec(PK,"SKINS",8)
-local ib=mk("TextBox",{Size=UDim2.new(1,-76,0,28),Position=UDim2.fromOffset(12,30),BackgroundColor3=Color3.fromRGB(30,28,40),Text="",PlaceholderText="Nome do char...",Font=Enum.Font.GothamMedium,TextSize=12,TextColor3=TXT,PlaceholderColor3=DIM,ClearTextOnFocus=false,ZIndex=15},PK); cr(ib,6)
-local ab=mk("TextButton",{Size=UDim2.fromOffset(56,28),Position=UDim2.new(1,-68,0,30),BackgroundColor3=ACC,Text="ADD",Font=Enum.Font.GothamBold,TextSize=11,TextColor3=Color3.fromRGB(255,255,255),AutoButtonColor=false,ZIndex=15},PK); cr(ab,6)
-local cS=mk("ScrollingFrame",{Size=UDim2.new(1,-24,1,-72),Position=UDim2.fromOffset(12,66),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(0,0,0,0),ZIndex=14},PK); mk("UIGridLayout",{CellSize=UDim2.new(.5,-4,0,38),CellPadding=UDim2.fromOffset(8,8),SortOrder=Enum.SortOrder.LayoutOrder},cS)
-local function sendChat(cmd) pcall(function() local ch=TCS:FindFirstChild("TextChannels"); local g=ch and ch:FindFirstChild("RBXGeneral"); if g then g:SendAsync(cmd) end end) end
-local charRemote
-for _,d in ipairs(RS:GetDescendants()) do if d:IsA("RemoteEvent") then local n=d.Name:lower(); if n:find("char") or n:find("skin") or n:find("avatar") or n:find("morph") then charRemote=d; break end end end
-applyChar=function(skin) sendChat(";char me "..skin); if charRemote then pcall(function() charRemote:FireServer(skin) end) end end
-local function loadChars() if not readfile then return end; local ok,raw=pcall(readfile,"outcome_chars.json"); if not ok or not raw then return end; local ok2,list=pcall(function() return HS:JSONDecode(raw) end); if ok2 and type(list)=="table" then Cfg.Chars=list end end
-local function saveChars() if not writefile then return end; pcall(writefile,"outcome_chars.json",HS:JSONEncode(Cfg.Chars)) end
-rebuildChars=function() for _,c in ipairs(cS:GetChildren()) do if c:IsA("TextButton") then c:Destroy() end end; for i,sk in ipairs(Cfg.Chars) do local b=mk("TextButton",{BackgroundColor3=CARD,BackgroundTransparency=.2,Text=sk,Font=Enum.Font.GothamMedium,TextSize=11,TextColor3=TXT,TextWrapped=true,AutoButtonColor=false,LayoutOrder=i,ZIndex=15},cS); cr(b,8); local s=st(b,LN,1,.3); b.MouseEnter:Connect(function() s.Color=ACC end); b.MouseLeave:Connect(function() s.Color=LN end); b.MouseButton1Click:Connect(function() applyChar(sk) end) end; cS.CanvasSize=UDim2.new(0,0,0,math.ceil(#Cfg.Chars/2)*46) end
-ab.MouseButton1Click:Connect(function() local t=ib.Text:gsub("%s+",""); if t=="" then return end; for _,c in ipairs(Cfg.Chars) do if c==t then return end end; table.insert(Cfg.Chars,t); ib.Text=""; rebuildChars(); saveChars() end)
-loadChars(); rebuildChars()
-updFOV()
-local Controller={}
-function Controller:Destroy() stopRec(); restoreHitboxes(); for _,p in pairs(pool) do pcall(function() for _,l in ipairs(p.lines) do l:Remove() end; p.box:Remove(); p.hp:Remove(); p.nm:Remove(); p.snap:Remove() end) end; pcall(function() GUI:Destroy() end) end
-getgenv().OutcomeHub=Controller
+local function sm(pt)
+local o=CAM.CFrame.Position;local d=pt.Position-o
+if d.Magnitude<0.001 then return end
+local bl=CAM.CFrame.LookVector:Lerp(d.Unit,1-AIM.Sm)
+if bl.Magnitude<0.001 then return end
+CAM.CFrame=CFrame.lookAt(o,o+bl.Unit)
+end
+local function sy(m)pcall(function()game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(m,"All")end)end
+local SG=Instance.new("ScreenGui");SG.Name="EB";SG.ResetOnSpawn=false;SG.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;SG.Parent=LP:WaitForChild("PlayerGui")
+local MB=Instance.new("TextButton");MB.Size=UDim2.new(0,54,0,54);MB.Position=UDim2.new(0,20,0,200);MB.BackgroundColor3=T.bg;MB.Text="♡";MB.TextColor3=T.a;MB.Font=Enum.Font.GothamBold;MB.TextSize=28;MB.AutoButtonColor=false;MB.Parent=SG;cn(MB,27);sk(MB,T.a,1.5)
+local dg,st,ps,mv=false,nil,nil,false
+MB.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=true;mv=false;st=i.Position;ps=MB.Position end end)
+U.InputChanged:Connect(function(i)if dg and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-st;if d.Magnitude>6 then mv=true end;MB.Position=UDim2.new(ps.X.Scale,ps.X.Offset+d.X,ps.Y.Scale,ps.Y.Offset+d.Y)end end)
+U.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=false end end)
+local MF=Instance.new("Frame");MF.Size=UDim2.new(0,470,0,360);MF.Position=UDim2.new(0.5,-235,0.5,-180);MF.BackgroundColor3=T.bg;MF.BorderSizePixel=0;MF.ClipsDescendants=true;MF.Visible=false;MF.Parent=SG;cn(MF,14);sk(MF,T.s,1.5)
+MB.MouseButton1Click:Connect(function()if not mv then MF.Visible=not MF.Visible end end)
+local bg=Instance.new("ImageLabel");bg.Size=UDim2.new(1,0,1,0);bg.BackgroundTransparency=1;bg.Image=H;bg.ScaleType=Enum.ScaleType.Crop;bg.ImageTransparency=0.72;bg.ZIndex=1;bg.Parent=MF;cn(bg,14)
+local bl=Instance.new("Frame");bl.Size=UDim2.new(1,0,1,0);bl.BackgroundColor3=T.bd;bl.BackgroundTransparency=0.55;bl.BorderSizePixel=0;bl.ZIndex=2;bl.Parent=MF;cn(bl,14)
+local gl=Instance.new("Frame");gl.Size=UDim2.new(1,0,0,80);gl.BackgroundColor3=T.a;gl.BackgroundTransparency=0.88;gl.BorderSizePixel=0;gl.ZIndex=3;gl.Parent=MF
+local hd=Instance.new("Frame");hd.Size=UDim2.new(1,0,0,50);hd.BackgroundTransparency=1;hd.ZIndex=4;hd.Parent=MF
+local tl=Instance.new("TextLabel");tl.Size=UDim2.new(1,-110,0,24);tl.Position=UDim2.new(0,18,0,8);tl.BackgroundTransparency=1;tl.Text="EB";tl.TextColor3=T.t;tl.Font=Enum.Font.GothamBold;tl.TextSize=16;tl.TextXAlignment=Enum.TextXAlignment.Left;tl.ZIndex=5;tl.Parent=hd
+local sb=Instance.new("TextLabel");sb.Size=UDim2.new(1,-110,0,14);sb.Position=UDim2.new(0,18,0,32);sb.BackgroundTransparency=1;sb.Text="dripping heart";sb.TextColor3=T.d;sb.Font=Enum.Font.Gotham;sb.TextSize=11;sb.TextXAlignment=Enum.TextXAlignment.Left;sb.ZIndex=5;sb.Parent=hd
+local cl=Instance.new("TextButton");cl.Size=UDim2.new(0,28,0,28);cl.Position=UDim2.new(1,-38,0,11);cl.BackgroundColor3=T.p2;cl.Text="×";cl.TextColor3=T.a;cl.Font=Enum.Font.GothamBold;cl.TextSize=18;cl.AutoButtonColor=false;cl.ZIndex=5;cl.Parent=hd;cn(cl,8)
+cl.MouseButton1Click:Connect(function()MF.Visible=false end)
+local mn=Instance.new("TextButton");mn.Size=UDim2.new(0,28,0,28);mn.Position=UDim2.new(1,-72,0,11);mn.BackgroundColor3=T.p2;mn.Text="–";mn.TextColor3=T.t;mn.Font=Enum.Font.GothamBold;mn.TextSize=16;mn.AutoButtonColor=false;mn.ZIndex=5;mn.Parent=hd;cn(mn,8)
+local bd=Instance.new("Frame");bd.Size=UDim2.new(1,-20,1,-66);bd.Position=UDim2.new(0,10,0,56);bd.BackgroundColor3=T.p;bd.BackgroundTransparency=0.1;bd.BorderSizePixel=0;bd.ZIndex=4;bd.Parent=MF;cn(bd,10);sk(bd,T.s,1)
+mn.MouseButton1Click:Connect(function()local m=bd.Visible;bd.Visible=not m;MF.Size=m and UDim2.new(0,470,0,56)or UDim2.new(0,470,0,360)end)
+local si=Instance.new("Frame");si.Size=UDim2.new(0,112,1,0);si.BackgroundColor3=T.bd;si.BackgroundTransparency=0.15;si.BorderSizePixel=0;si.ZIndex=5;si.Parent=bd;cn(si,10)
+local th=Instance.new("Frame");th.Size=UDim2.new(1,-12,1,-12);th.Position=UDim2.new(0,6,0,6);th.BackgroundTransparency=1;th.ZIndex=6;th.Parent=si
+local ll=Instance.new("UIListLayout");ll.Padding=UDim.new(0,6);ll.SortOrder=Enum.SortOrder.LayoutOrder;ll.Parent=th
+local pg=Instance.new("Frame");pg.Size=UDim2.new(1,-122,1,-12);pg.Position=UDim2.new(0,118,0,6);pg.BackgroundTransparency=1;pg.ClipsDescendants=true;pg.ZIndex=5;pg.Parent=bd
+local dr,ds,sp=false,nil,nil
+hd.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=true;ds=i.Position;sp=MF.Position end end)
+U.InputChanged:Connect(function(i)if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-ds;MF.Position=UDim2.new(sp.X.Scale,sp.X.Offset+d.X,sp.Y.Scale,sp.Y.Offset+d.Y)end end)
+U.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=false end end)
+local AT={}
+local function nt(n)
+local b=Instance.new("TextButton");b.Size=UDim2.new(1,0,0,32);b.BackgroundColor3=T.p;b.Text=n;b.TextColor3=T.d;b.Font=Enum.Font.GothamBold;b.TextSize=12;b.AutoButtonColor=false;b.ZIndex=7;b.Parent=th;cn(b,8)
+local p=Instance.new("ScrollingFrame");p.Size=UDim2.new(1,0,1,0);p.BackgroundTransparency=1;p.BorderSizePixel=0;p.ScrollBarThickness=3;p.ScrollBarImageColor3=T.a;p.CanvasSize=UDim2.new(0,0,0,0);p.AutomaticCanvasSize=Enum.AutomaticSize.Y;p.Visible=false;p.ZIndex=6;p.Parent=pg
+local l=Instance.new("UIListLayout");l.Padding=UDim.new(0,8);l.SortOrder=Enum.SortOrder.LayoutOrder;l.Parent=p
+local t={b=b,p=p};table.insert(AT,t)
+local function sl()for _,x in ipairs(AT)do x.p.Visible=false;x.b.BackgroundColor3=T.p;x.b.TextColor3=T.d end;p.Visible=true;b.BackgroundColor3=T.a;b.TextColor3=Color3.fromRGB(255,240,240)end
+b.MouseButton1Click:Connect(sl)
+if #AT==1 then sl()end
+return t
+end
+local function tg(t,lb,df,cb)
+local v=df or false
+local r=Instance.new("Frame");r.Size=UDim2.new(1,-8,0,44);r.BackgroundColor3=T.p2;r.BorderSizePixel=0;r.ZIndex=7;r.Parent=t.p;cn(r,9);sk(r,T.s,1)
+local nl=Instance.new("TextLabel");nl.Size=UDim2.new(1,-110,1,0);nl.Position=UDim2.new(0,12,0,0);nl.BackgroundTransparency=1;nl.Text=lb;nl.TextColor3=T.t;nl.Font=Enum.Font.Gotham;nl.TextSize=13;nl.TextXAlignment=Enum.TextXAlignment.Left;nl.ZIndex=8;nl.Parent=r
+local b=Instance.new("TextButton");b.Size=UDim2.new(0,78,0,34);b.Position=UDim2.new(1,-90,0.5,-17);b.BackgroundColor3=T.k;b.Text="";b.AutoButtonColor=false;b.ZIndex=8;b.Parent=r;cn(b,8)
+local ts=sk(b,T.s,1)
+local im=Instance.new("ImageLabel");im.Size=UDim2.new(1,0,1,0);im.BackgroundTransparency=1;im.Image=K;im.ScaleType=Enum.ScaleType.Crop;im.ImageTransparency=v and 0 or 0.55;im.ZIndex=9;im.Parent=b;cn(im,8)
+local dm=Instance.new("Frame");dm.Size=UDim2.new(1,0,1,0);dm.BackgroundColor3=Color3.new(0,0,0);dm.BackgroundTransparency=v and 1 or 0.45;dm.BorderSizePixel=0;dm.ZIndex=10;dm.Parent=b;cn(dm,8)
+local gg=Instance.new("UIStroke");gg.Color=T.a;gg.Thickness=v and 2 or 0;gg.Transparency=v and 0 or 1;gg.Parent=b
+local kn=Instance.new("Frame");kn.Size=UDim2.new(0,26,0,26);kn.Position=v and UDim2.new(1,-30,0.5,-13)or UDim2.new(0,4,0.5,-13);kn.BackgroundColor3=Color3.new(1,1,1);kn.BackgroundTransparency=0.15;kn.BorderSizePixel=0;kn.ZIndex=11;kn.Parent=b;cn(kn,13)
+local function ap(x)v=x;im.ImageTransparency=x and 0 or 0.55;dm.BackgroundTransparency=x and 1 or 0.45;gg.Thickness=x and 2 or 0;gg.Transparency=x and 0 or 1;ts.Color=x and T.a or T.s;kn.Position=x and UDim2.new(1,-30,0.5,-13)or UDim2.new(0,4,0.5,-13)end
+b.MouseButton1Click:Connect(function()ap(not v);if cb then cb(v)end end)
+ap(v)
+return{Set=function(x)ap(x);if cb then cb(x)end end,Get=function()return v end}
+end
+local function bt(t,lb,cb)
+local b=Instance.new("TextButton");b.Size=UDim2.new(1,-8,0,34);b.BackgroundColor3=T.p2;b.Text=lb;b.TextColor3=T.t;b.Font=Enum.Font.GothamBold;b.TextSize=13;b.AutoButtonColor=false;b.ZIndex=7;b.Parent=t.p;cn(b,8);sk(b,T.s,1)
+b.MouseEnter:Connect(function()b.BackgroundColor3=T.a end)
+b.MouseLeave:Connect(function()b.BackgroundColor3=T.p2 end)
+b.MouseButton1Click:Connect(function()if cb then cb()end end)
+return b
+end
+local function sl(t,lb,mn,mx,df,cb)
+local v=df or mn
+local r=Instance.new("Frame");r.Size=UDim2.new(1,-8,0,52);r.BackgroundColor3=T.p2;r.BorderSizePixel=0;r.ZIndex=7;r.Parent=t.p;cn(r,9)
+local l=Instance.new("TextLabel");l.Size=UDim2.new(1,-70,0,20);l.Position=UDim2.new(0,12,0,6);l.BackgroundTransparency=1;l.Text=lb;l.TextColor3=T.t;l.Font=Enum.Font.Gotham;l.TextSize=13;l.TextXAlignment=Enum.TextXAlignment.Left;l.ZIndex=8;l.Parent=r
+local vl=Instance.new("TextLabel");vl.Size=UDim2.new(0,50,0,20);vl.Position=UDim2.new(1,-62,0,6);vl.BackgroundTransparency=1;vl.Text=tostring(v);vl.TextColor3=T.a;vl.Font=Enum.Font.GothamBold;vl.TextSize=12;vl.TextXAlignment=Enum.TextXAlignment.Right;vl.ZIndex=8;vl.Parent=r
+local tr=Instance.new("Frame");tr.Size=UDim2.new(1,-24,0,6);tr.Position=UDim2.new(0,12,0,34);tr.BackgroundColor3=T.bg;tr.BorderSizePixel=0;tr.ZIndex=8;tr.Parent=r;cn(tr,3)
+local fl=Instance.new("Frame");fl.Size=UDim2.new((v-mn)/(mx-mn),0,1,0);fl.BackgroundColor3=T.a;fl.BorderSizePixel=0;fl.ZIndex=9;fl.Parent=tr;cn(fl,3)
+local kn=Instance.new("Frame");kn.Size=UDim2.new(0,14,0,14);kn.AnchorPoint=Vector2.new(0.5,0.5);kn.Position=UDim2.new((v-mn)/(mx-mn),0,0.5,0);kn.BackgroundColor3=T.t;kn.BorderSizePixel=0;kn.ZIndex=10;kn.Parent=tr;cn(kn,7)
+local dg=false
+local function sf(pos)local rl=math.clamp((pos.X-tr.AbsolutePosition.X)/tr.AbsoluteSize.X,0,1);v=math.floor(mn+(mx-mn)*rl+0.5);fl.Size=UDim2.new(rl,0,1,0);kn.Position=UDim2.new(rl,0,0.5,0);vl.Text=tostring(v);if cb then cb(v)end end
+tr.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=true;sf(i.Position)end end)
+U.InputChanged:Connect(function(i)if dg and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then sf(i.Position)end end)
+U.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dg=false end end)
+return{Set=function(x)v=math.clamp(x,mn,mx);local r=(v-mn)/(mx-mn);fl.Size=UDim2.new(r,0,1,0);kn.Position=UDim2.new(r,0,0.5,0);vl.Text=tostring(v)end,Get=function()return v end}
+end
+local tc=nt("COMBATE")
+local ti=nt("INVASÃO")
+local tf=nt("FPS")
+local tch=nt("CHARS")
+local tm=nt("MÚSICA")
+tg(tc,"Aimbot",false,function(v)AIM.On=v end)
+tg(tc,"Hitbox Expand",false,function(v)C.Hit=v end)
+tg(tc,"ESP Skeleton",false,function(v)C.ESP=v end)
+tg(tc,"ESP Lifebar",false,function(v)C.Life=v end)
+tg(tc,"ESP Line",false,function(v)C.Line=v end)
+sl(tc,"FOV",50,400,180,function(v)AIM.FOV=v end)
+sl(tc,"Suavidade",0.05,0.5,0.16,function(v)AIM.Sm=v end)
+tg(ti,"Noclip",false,function(v)C.Noclip=v end)
+bt(ti,"Teleportar (0, 50, 0)",function()local ch=LP.Character;local h=ch and ch:FindFirstChild("HumanoidRootPart");if h then h.CFrame=CFrame.new(0,50,0)end end)
+local fps=Instance.new("TextLabel");fps.Size=UDim2.new(1,-8,0,54);fps.BackgroundColor3=T.p2;fps.Text="FPS: --";fps.TextColor3=Color3.fromRGB(80,220,255);fps.Font=Enum.Font.GothamBold;fps.TextSize=24;fps.ZIndex=7;fps.Parent=tf.p;cn(fps,9)
+local ot=false
+bt(tf,"Otimizar Jogo",function()
+if ot then return end
+pcall(function()settings().Rendering.QualityLevel=Enum.QualityLevel.Level01 end)
+pcall(function()for _,d in ipairs(workspace:GetDescendants())do
+if d:IsA("ParticleEmitter")or d:IsA("Trail")or d:IsA("Smoke")or d:IsA("Fire")or d:IsA("Beam")then d.Enabled=false end
+if d:IsA("Decal")or d:IsA("Texture")then d.Transparency=1 end
+if d:IsA("PointLight")or d:IsA("SpotLight")or d:IsA("SurfaceLight")then d.Enabled=false end
+end end)
+pcall(function()local L=game:GetService("Lighting");L.GlobalShadows=false;L.Brightness=1;L.EnvironmentDiffuseScale=0;L.EnvironmentSpecularScale=0;L.FogEnd=0 end)
+ot=true
+end)
+local fc,ftt=0,os.clock()
+R.RenderStepped:Connect(function()fc=fc+1;local n=os.clock();if n-ftt>=1 then fps.Text="FPS: "..fc;fc=0;ftt=n end end)
+for _,x in ipairs({";char me Coringaaa57",";char me poug",";char me vitinho26227"})do bt(tch,x,function()sy(x)end)end
+for _,x in ipairs({"139777248916220","123986270017847"})do bt(tm,"Copiar ID "..x,function()if setclipboard then pcall(setclipboard,x)end end)end
+if D then local c=D.new("Circle");c.Thickness=1.5;c.Color=T.a;c.Filled=false;c.Visible=false;AS.fov=c end
+R.RenderStepped:Connect(function()
+local c=AS.fov
+if c then
+if AIM.On then local vs=CAM.ViewportSize;c.Position=Vector2.new(vs.X/2,vs.Y/2);c.Radius=AIM.FOV;c.Visible=true;c.Color=T.a
+else c.Visible=false end
+end
+if not AIM.On or not AS.hold then AS.tgt=nil return end
+local t=ft();AS.tgt=t
+if t then local pt=gp(t.Character);if pt then sm(pt)end end
+end)
+U.InputBegan:Connect(function(i,gpe)
+if gpe then return end
+if i.UserInputType==Enum.UserInputType.Touch then
+for _,g in ipairs(U:GetGuiObjectsAtPosition(i.Position.X,i.Position.Y))do
+if g:IsA("GuiButton")or g:IsA("TextBox")then return end
+end
+AS.hold=true
+end
+end)
+U.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.Touch then AS.hold=false;AS.tgt=nil end end)
+local hv,og={},{}
+local function ah(p)
+if hv[p.Name]then return end
+local ch=p.Character;local hd=ch and ch:FindFirstChild("Head")
+if not hd or not hd:IsA("BasePart")then return end
+og[p.Name]={s=hd.Size,t=hd.Transparency,c=hd.CanCollide,m=hd.Massless}
+hd.Massless=true;hd.CanCollide=false;hd.Transparency=1;hd.Size=Vector3.new(15,15,15)
+local pr=Instance.new("Part");pr.Name="EB_Hit";pr.Size=Vector3.new(15,15,15);pr.CanCollide=false;pr.Massless=true;pr.Transparency=0.6;pr.Color=Color3.new(1,1,1);pr.Material=Enum.Material.SmoothPlastic;pr.Parent=ch;pr.CFrame=hd.CFrame
+local w=Instance.new("WeldConstraint");w.Part0=pr;w.Part1=hd;w.Parent=pr;hv[p.Name]=pr
+end
+local function rh(p)
+local ch=p.Character;local hd=ch and ch:FindFirstChild("Head")
+if hd and og[p.Name]then hd.Size=og[p.Name].s;hd.Transparency=og[p.Name].t;hd.CanCollide=og[p.Name].c;hd.Massless=og[p.Name].m end
+local v=hv[p.Name];if v and v.Parent then v:Destroy()end;hv[p.Name]=nil;og[p.Name]=nil
+end
+R.Heartbeat:Connect(function()
+if not C.Hit then for _,p in ipairs(P:GetPlayers())do if hv[p.Name]or og[p.Name]then rh(p)end end return end
+for _,p in ipairs(P:GetPlayers())do if p~=LP and p.Character then ah(p)elseif hv[p.Name]then rh(p)end end
+end)
+P.PlayerRemoving:Connect(function(p)local v=hv[p.Name];if v then v:Destroy()end;hv[p.Name]=nil;og[p.Name]=nil end)
+local EL,EB={},{}
+local function nl()if D then local l=D.new("Line");l.Thickness=1;l.Color=T.a;l.Visible=false;return l end end
+local function nb()if D then local b=D.new("Square");b.Filled=true;b.Visible=false;return b end end
+R.RenderStepped:Connect(function()
+if not D then return end
+for _,p in ipairs(P:GetPlayers())do if en(p)then
+local ch=p.Character;local hm=ch and ch:FindFirstChildOfClass("Humanoid");local hr=ch and ch:FindFirstChild("HumanoidRootPart");local hd=ch and ch:FindFirstChild("Head")
+local v,hp=false,Vector2.zero
+if hm and hm.Health>0 and hr and hd then local s2,o2=CAM:WorldToViewportPoint(hd.Position);if o2 then v=true;hp=Vector2.new(s2.X,s2.Y)end end
+if C.ESP and v then
+local ps={hd,ch:FindFirstChild("UpperTorso")or ch:FindFirstChild("Torso"),ch:FindFirstChild("Left Arm")or ch:FindFirstChild("LeftArm"),ch:FindFirstChild("Right Arm")or ch:FindFirstChild("RightArm"),ch:FindFirstChild("Left Leg")or ch:FindFirstChild("LeftLeg"),ch:FindFirstChild("Right Leg")or ch:FindFirstChild("RightLeg"),hr}
+local pts={}
+for _,q in ipairs(ps)do if q then local s3,o3=CAM:WorldToViewportPoint(q.Position);if o3 then table.insert(pts,Vector2.new(s3.X,s3.Y))end end end
+for i=1,#pts-1 do local k=p.Name.."_s"..i;if not EL[k]then EL[k]=nl()end;local l=EL[k];l.From=pts[i];l.To=pts[i+1];l.Visible=true end
+for i=#pts,20 do local l=EL[p.Name.."_s"..i];if l then l.Visible=false end end
+else for k,l in pairs(EL)do if k:find(p.Name.."_s")then l.Visible=false end end end
+if C.Life and v then local k=p.Name.."_b";if not EB[k]then EB[k]=nb()end;local b=EB[k];local pc=hm.Health/hm.MaxHealth;b.Size=Vector2.new(50*pc,6);b.Position=Vector2.new(hp.X-25,hp.Y-20);b.Color=Color3.fromRGB(255*(1-pc),255*pc,60);b.Visible=true
+else local b=EB[p.Name.."_b"];if b then b.Visible=false end end
+if C.Line and v then local k=p.Name.."_l";if not EL[k]then EL[k]=nl()end;local l=EL[k];l.From=Vector2.new(CAM.ViewportSize.X/2,CAM.ViewportSize.Y);l.To=hp;l.Color=Color3.fromRGB(80,220,255);l.Visible=true
+else local l=EL[p.Name.."_l"];if l then l.Visible=false end end
+end end
+end)
+R.Heartbeat:Connect(function()if not C.Noclip then return end;local ch=LP.Character;if not ch then return end;for _,q in ipairs(ch:GetDescendants())do if q:IsA("BasePart")then q.CanCollide=false end end end)
