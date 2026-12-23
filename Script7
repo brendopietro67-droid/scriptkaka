@@ -3,9 +3,9 @@ local LP,CAM,D=P.LocalPlayer,workspace.CurrentCamera,Drawing
 local H="rbxassetid://131652318400796"
 local K="rbxassetid://122434474918768"
 local T={bg=Color3.fromRGB(18,8,28),bd=Color3.fromRGB(11,5,20),p=Color3.fromRGB(30,14,46),p2=Color3.fromRGB(42,20,62),s=Color3.fromRGB(80,38,112),a=Color3.fromRGB(220,30,50),t=Color3.fromRGB(240,225,245),d=Color3.fromRGB(165,135,185),k=Color3.fromRGB(8,4,12)}
-local C={Hit=false,ESP=false,Life=false,Line=false,Noclip=false}
+local C={Hit=false,ESP=false,Life=false,Line=false,Noclip=false,God=false}
 local AIM={On=false,FOV=180,MaxD=400,Sm=0.16,Part="HumanoidRootPart",Team=true}
-local AS={hold=false,tgt=nil,fov=nil}
+local AS={hold=false,tgt=nil,fov=nil,gconn=nil}
 local function cn(p,r)local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,r);c.Parent=p;return c end
 local function sk(p,c,t)local s=Instance.new("UIStroke");s.Color=c;s.Thickness=t or 1;s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Parent=p;return s end
 local function en(p)return p~=LP and not(AIM.Team and LP.Team and p.Team and LP.Team==p.Team)end
@@ -37,6 +37,32 @@ if bl.Magnitude<0.001 then return end
 CAM.CFrame=CFrame.lookAt(o,o+bl.Unit)
 end
 local function sy(m)pcall(function()game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(m,"All")end)end
+
+-- GOD MODE
+local function godOn(ch)
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if not h then return end
+h.MaxHealth=math.huge
+h.Health=math.huge
+if AS.gconn then AS.gconn:Disconnect()end
+AS.gconn=h:GetPropertyChangedSignal("Health"):Connect(function()
+if C.God and h.Parent then h.Health=h.MaxHealth end
+end)
+end
+local function godOff(ch)
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h then h.MaxHealth=100;h.Health=100 end
+if AS.gconn then AS.gconn:Disconnect()AS.gconn=nil end
+end
+local function godApply()
+if not C.God then return end
+local ch=LP.Character
+if ch then godOn(ch)end
+end
+LP.CharacterAdded:Connect(function(ch)
+if C.God then task.wait(0.3);godOn(ch)end
+end)
+
 local SG=Instance.new("ScreenGui");SG.Name="EB";SG.ResetOnSpawn=false;SG.ZIndexBehavior=Enum.ZIndexBehavior.Sibling;SG.Parent=LP:WaitForChild("PlayerGui")
 local MB=Instance.new("TextButton");MB.Size=UDim2.new(0,54,0,54);MB.Position=UDim2.new(0,20,0,200);MB.BackgroundColor3=T.bg;MB.Text="♡";MB.TextColor3=T.a;MB.Font=Enum.Font.GothamBold;MB.TextSize=28;MB.AutoButtonColor=false;MB.Parent=SG;cn(MB,27);sk(MB,T.a,1.5)
 local dg,st,ps,mv=false,nil,nil,false
@@ -125,6 +151,10 @@ tg(tc,"ESP Line",false,function(v)C.Line=v end)
 sl(tc,"FOV",50,400,180,function(v)AIM.FOV=v end)
 sl(tc,"Suavidade",0.05,0.5,0.16,function(v)AIM.Sm=v end)
 tg(ti,"Noclip",false,function(v)C.Noclip=v end)
+tg(ti,"God Mode",false,function(v)
+C.God=v
+if v then godApply()else godOff(LP.Character)end
+end)
 bt(ti,"Teleportar (0, 50, 0)",function()local ch=LP.Character;local h=ch and ch:FindFirstChild("HumanoidRootPart");if h then h.CFrame=CFrame.new(0,50,0)end end)
 local fps=Instance.new("TextLabel");fps.Size=UDim2.new(1,-8,0,54);fps.BackgroundColor3=T.p2;fps.Text="FPS: --";fps.TextColor3=Color3.fromRGB(80,220,255);fps.Font=Enum.Font.GothamBold;fps.TextSize=24;fps.ZIndex=7;fps.Parent=tf.p;cn(fps,9)
 local ot=false
